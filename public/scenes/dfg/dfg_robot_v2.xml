@@ -1,0 +1,131 @@
+<mujoco model="dfg_xe_co_hut_v2">
+  <compiler angle="degree" meshdir="meshes" inertiafromgeom="true"/>
+  <option gravity="0 0 -9.81" timestep="0.001" integrator="implicitfast"/>
+
+  <visual>
+    <global offwidth="1280" offheight="720"/>
+    <headlight diffuse="0.7 0.7 0.7" ambient="0.35 0.35 0.35" specular="0.2 0.2 0.2"/>
+  </visual>
+
+  <default>
+    <geom condim="3" friction="0.95 0.008 0.001"/>
+    <joint damping="0.0005"/>
+  </default>
+
+  <asset>
+    <texture name="skybox" type="skybox" builtin="gradient" rgb1="0.84 0.90 0.96" rgb2="0.96 0.98 1.0" width="256" height="256"/>
+    <texture name="track_tex" type="2d" file="track_banner.png"/>
+    <material name="track_mat" texture="track_tex" texrepeat="1 1" texuniform="false" specular="0.20" shininess="0.25"/>
+    <hfield name="banner_wrinkles" file="../banner_hfield.png" size="2.0 2.0 0.0016 0.01"/>
+
+    <material name="mat_chassis"  rgba="0.62 0.67 0.73 1" specular="0.35" shininess="0.4"/>
+    <material name="mat_pcb"      rgba="0.09 0.48 0.20 1" specular="0.3" shininess="0.4"/>
+    <material name="mat_sensor"   rgba="0.10 0.11 0.14 1" specular="0.2" shininess="0.2"/>
+    <material name="mat_obstacle" rgba="0.72 0.45 0.08 1" specular="0.5" shininess="0.6"/>
+    <material name="mat_motor"    rgba="0.12 0.13 0.15 1" specular="0.4" shininess="0.5"/>
+    <material name="mat_gear"     rgba="0.78 0.58 0.12 1" specular="0.6" shininess="0.7"/>
+    <material name="mat_caster"   rgba="0.75 0.79 0.84 1" specular="0.8" shininess="0.8"/>
+    <material name="mat_encoder"  rgba="0.85 0.15 0.15 1" specular="0.3" shininess="0.4"/>
+    <material name="mat_tire"     rgba="0.14 0.15 0.17 1" specular="0.15" shininess="0.2"/>
+    <material name="mat_rim"      rgba="0.78 0.80 0.84 1" specular="0.5" shininess="0.5"/>
+
+    <mesh name="chassis_grey"    file="chassis_grey.stl"/>
+    <mesh name="pcb_green"       file="pcb_green.stl"/>
+    <mesh name="sensor16_black"  file="sensor16_black.stl"/>
+    <mesh name="obstacle_sensor" file="obstacle_sensor.stl"/>
+    <mesh name="motors_black"    file="motors_black.stl"/>
+    <mesh name="gears_brass"     file="gears_brass.stl"/>
+    <mesh name="caster_chrome"   file="caster_chrome.stl"/>
+    <mesh name="encoder_red"     file="encoder_red.stl"/>
+
+    <mesh name="wheel_fl_tire" file="wheel_fl_tire.stl"/>
+    <mesh name="wheel_fl_rim"  file="wheel_fl_rim.stl"/>
+    <mesh name="wheel_rl_tire" file="wheel_rl_tire.stl"/>
+    <mesh name="wheel_rl_rim"  file="wheel_rl_rim.stl"/>
+    <mesh name="wheel_fr_tire" file="wheel_fr_tire.stl"/>
+    <mesh name="wheel_fr_rim"  file="wheel_fr_rim.stl"/>
+    <mesh name="wheel_rr_tire" file="wheel_rr_tire.stl"/>
+    <mesh name="wheel_rr_rim"  file="wheel_rr_rim.stl"/>
+  </asset>
+
+  <worldbody>
+    <light directional="true" diffuse="0.75 0.75 0.75" specular="0.25 0.25 0.25" pos="0.3 -0.4 2.5" dir="-0.15 0.15 -1"/>
+    <light pos="1.32 0.60 1.00" dir="0 0 -1" directional="false" cutoff="35" exponent="8" diffuse="0.65 0.60 0.42" specular="0.5 0.5 0.4"/>
+    <light pos="-0.35 1.12 1.00" dir="0 0 -1" directional="false" cutoff="35" exponent="8" diffuse="0.65 0.60 0.42" specular="0.5 0.5 0.4"/>
+
+    <geom name="arena_floor" type="hfield" hfield="banner_wrinkles" pos="0 0 0" material="track_mat" contype="1" conaffinity="1"/>
+
+    <body name="dfg_chassis" pos="0 0 0.0004">
+      <freejoint name="root"/>
+
+      <!-- Real CAD Visual Meshes -->
+      <geom name="vis_chassis"  type="mesh" mesh="chassis_grey"    material="mat_chassis"  contype="0" conaffinity="0" mass="0.001"/>
+      <geom name="vis_pcb"      type="mesh" mesh="pcb_green"       material="mat_pcb"      contype="0" conaffinity="0" mass="0.001"/>
+      <geom name="vis_sensor16" type="mesh" mesh="sensor16_black"  material="mat_sensor"   contype="0" conaffinity="0" mass="0.001"/>
+      <geom name="vis_e18"      type="mesh" mesh="obstacle_sensor" material="mat_obstacle" contype="0" conaffinity="0" mass="0.001"/>
+      <geom name="vis_motors"   type="mesh" mesh="motors_black"    material="mat_motor"    contype="0" conaffinity="0" mass="0.001"/>
+      <geom name="vis_gears"    type="mesh" mesh="gears_brass"     material="mat_gear"     contype="0" conaffinity="0" mass="0.001"/>
+      <geom name="vis_caster"   type="mesh" mesh="caster_chrome"   material="mat_caster"   contype="0" conaffinity="0" mass="0.001"/>
+      <geom name="vis_encoder"  type="mesh" mesh="encoder_red"     material="mat_encoder"  contype="0" conaffinity="0" mass="0.001"/>
+
+      <!-- Clean Collisions: ~280g compact EDF bot + front ball caster + 4 silicon tires -->
+      <geom name="col_body"   type="box" size="0.036 0.062 0.012" pos="0.004 0 0.021" group="3" mass="0.21"/>
+      <geom name="col_snout"  type="box" size="0.042 0.016 0.008" pos="0.075 0 0.016" group="3" mass="0.03"/>
+      <geom name="col_caster" type="sphere" size="0.006" pos="0.082 0 0.006" group="3" friction="0.005 0.001 0.0005" mass="0.01"/>
+
+      <!-- 16 Virtual Sensors along Cam bien 16 mat V2 curved arc (s0 = RIGHT -Y, s15 = LEFT +Y) -->
+      <site name="s0"  pos="0.1120 -0.0600 0.006" size="0.0018" rgba="1 0.25 0.25 0.9"/>
+      <site name="s1"  pos="0.1147 -0.0520 0.006" size="0.0018" rgba="1 0.25 0.25 0.9"/>
+      <site name="s2"  pos="0.1171 -0.0440 0.006" size="0.0018" rgba="1 0.25 0.25 0.9"/>
+      <site name="s3"  pos="0.1190 -0.0360 0.006" size="0.0018" rgba="1 0.25 0.25 0.9"/>
+      <site name="s4"  pos="0.1206 -0.0280 0.006" size="0.0018" rgba="1 0.25 0.25 0.9"/>
+      <site name="s5"  pos="0.1218 -0.0200 0.006" size="0.0018" rgba="1 0.25 0.25 0.9"/>
+      <site name="s6"  pos="0.1226 -0.0120 0.006" size="0.0018" rgba="1 0.25 0.25 0.9"/>
+      <site name="s7"  pos="0.1229 -0.0040 0.006" size="0.0018" rgba="1 0.25 0.25 0.9"/>
+      <site name="s8"  pos="0.1229  0.0040 0.006" size="0.0018" rgba="1 0.25 0.25 0.9"/>
+      <site name="s9"  pos="0.1226  0.0120 0.006" size="0.0018" rgba="1 0.25 0.25 0.9"/>
+      <site name="s10" pos="0.1218  0.0200 0.006" size="0.0018" rgba="1 0.25 0.25 0.9"/>
+      <site name="s11" pos="0.1206  0.0280 0.006" size="0.0018" rgba="1 0.25 0.25 0.9"/>
+      <site name="s12" pos="0.1190  0.0360 0.006" size="0.0018" rgba="1 0.25 0.25 0.9"/>
+      <site name="s13" pos="0.1171  0.0440 0.006" size="0.0018" rgba="1 0.25 0.25 0.9"/>
+      <site name="s14" pos="0.1147  0.0520 0.006" size="0.0018" rgba="1 0.25 0.25 0.9"/>
+      <site name="s15" pos="0.1120  0.0600 0.006" size="0.0018" rgba="1 0.25 0.25 0.9"/>
+
+      <!-- 4 Silicon Wheels (Ø24mm, halfwidth 5.5mm, high grip mu=1.05 on banner) -->
+      <body name="wheel_fl" pos=" 0.01275  0.06958 0.01200">
+        <joint name="j_fl" type="hinge" axis="0 1 0" damping="0.0005"/>
+        <geom name="vis_fl_t" type="mesh" mesh="wheel_fl_tire" material="mat_tire" contype="0" conaffinity="0" mass="0.001"/>
+        <geom name="vis_fl_r" type="mesh" mesh="wheel_fl_rim"  material="mat_rim"  contype="0" conaffinity="0" mass="0.001"/>
+        <geom name="col_fl" type="cylinder" size="0.012 0.0055" euler="90 0 0" group="3" friction="1.05 0.008 0.001" mass="0.012"/>
+      </body>
+
+      <body name="wheel_rl" pos="-0.01275  0.06958 0.01200">
+        <joint name="j_rl" type="hinge" axis="0 1 0" damping="0.0005"/>
+        <geom name="vis_rl_t" type="mesh" mesh="wheel_rl_tire" material="mat_tire" contype="0" conaffinity="0" mass="0.001"/>
+        <geom name="vis_rl_r" type="mesh" mesh="wheel_rl_rim"  material="mat_rim"  contype="0" conaffinity="0" mass="0.001"/>
+        <geom name="col_rl" type="cylinder" size="0.012 0.0055" euler="90 0 0" group="3" friction="1.05 0.008 0.001" mass="0.012"/>
+      </body>
+
+      <body name="wheel_fr" pos=" 0.01275 -0.06958 0.01200">
+        <joint name="j_fr" type="hinge" axis="0 1 0" damping="0.0005"/>
+        <geom name="vis_fr_t" type="mesh" mesh="wheel_fr_tire" material="mat_tire" contype="0" conaffinity="0" mass="0.001"/>
+        <geom name="vis_fr_r" type="mesh" mesh="wheel_fr_rim"  material="mat_rim"  contype="0" conaffinity="0" mass="0.001"/>
+        <geom name="col_fr" type="cylinder" size="0.012 0.0055" euler="90 0 0" group="3" friction="1.05 0.008 0.001" mass="0.012"/>
+      </body>
+
+      <body name="wheel_rr" pos="-0.01275 -0.06958 0.01200">
+        <joint name="j_rr" type="hinge" axis="0 1 0" damping="0.0005"/>
+        <geom name="vis_rr_t" type="mesh" mesh="wheel_rr_tire" material="mat_tire" contype="0" conaffinity="0" mass="0.001"/>
+        <geom name="vis_rr_r" type="mesh" mesh="wheel_rr_rim"  material="mat_rim"  contype="0" conaffinity="0" mass="0.001"/>
+        <geom name="col_rr" type="cylinder" size="0.012 0.0055" euler="90 0 0" group="3" friction="1.05 0.008 0.001" mass="0.012"/>
+      </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <velocity name="drive_fl" joint="j_fl" kv="0.018" ctrlrange="-130 130"/>
+    <velocity name="drive_rl" joint="j_rl" kv="0.018" ctrlrange="-130 130"/>
+    <velocity name="drive_fr" joint="j_fr" kv="0.018" ctrlrange="-130 130"/>
+    <velocity name="drive_rr" joint="j_rr" kv="0.018" ctrlrange="-130 130"/>
+  </actuator>
+</mujoco>

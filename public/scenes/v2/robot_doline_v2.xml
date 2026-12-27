@@ -1,0 +1,113 @@
+<mujoco model="xe_doline_v2">
+  <compiler angle="degree" meshdir="meshes" inertiafromgeom="true"/>
+  <option gravity="0 0 -9.81" timestep="0.002" integrator="implicitfast"/>
+
+  <visual>
+    <global offwidth="1280" offheight="720"/>
+    <headlight diffuse="0.7 0.7 0.7" ambient="0.35 0.35 0.35" specular="0.2 0.2 0.2"/>
+  </visual>
+
+  <default>
+    <geom condim="3" friction="0.9 0.005 0.0005"/>
+    <joint damping="0.001"/>
+  </default>
+
+  <asset>
+    <texture name="skybox" type="skybox" builtin="gradient" rgb1="0.84 0.90 0.96" rgb2="0.96 0.98 1.0" width="256" height="256"/>
+    <texture name="track_tex" type="2d" file="track_floor.png"/>
+    <material name="track_mat" texture="track_tex" texrepeat="1 1" texuniform="false" specular="0.18" shininess="0.25"/>
+    <hfield name="mat_wrinkles" file="../floor_hfield.png" size="1.6 1.6 0.0024 0.01"/>
+
+    <material name="mat_chassis_blue" rgba="0.12 0.42 0.85 1" specular="0.35" shininess="0.4"/>
+    <material name="mat_motor_yellow" rgba="0.92 0.72 0.08 1" specular="0.3" shininess="0.3"/>
+    <material name="mat_battery"      rgba="0.72 0.42 0.06 1" specular="0.4" shininess="0.5"/>
+    <material name="mat_caster"       rgba="0.68 0.72 0.78 1" specular="0.7" shininess="0.8"/>
+    <material name="mat_pcb_red"      rgba="0.72 0.11 0.11 1" specular="0.3" shininess="0.4"/>
+    <material name="mat_pcb_blue"     rgba="0.07 0.28 0.48 1" specular="0.35" shininess="0.4"/>
+    <material name="mat_breadboard"   rgba="0.93 0.95 0.97 1" specular="0.2" shininess="0.2"/>
+    <material name="mat_dark"         rgba="0.13 0.14 0.16 1" specular="0.15" shininess="0.2"/>
+    <material name="mat_led_red"      rgba="0.95 0.15 0.15 1" emission="0.4"/>
+    <material name="mat_led_green"    rgba="0.15 0.85 0.30 1" emission="0.4"/>
+    <material name="mat_wheel_vis"    rgba="0.20 0.22 0.25 1" specular="0.2" shininess="0.2"/>
+
+    <mesh name="chassis_blue"      file="chassis_blue.stl"/>
+    <mesh name="motors_yellow"     file="motors_yellow.stl"/>
+    <mesh name="battery_2s"        file="battery_2s.stl"/>
+    <mesh name="ball_caster"       file="ball_caster.stl"/>
+    <mesh name="qtr8a_red"         file="qtr8a_red.stl"/>
+    <mesh name="drv8833_red"       file="drv8833_red.stl"/>
+    <mesh name="arduino_nano_blue" file="arduino_nano_blue.stl"/>
+    <mesh name="mini560_blue"      file="mini560_blue.stl"/>
+    <mesh name="breadboard_white"  file="breadboard_white.stl"/>
+    <mesh name="buttons_black"     file="buttons_black.stl"/>
+    <mesh name="led_red"           file="led_red.stl"/>
+    <mesh name="led_green"         file="led_green.stl"/>
+    <mesh name="wheel_left"        file="wheel_left.stl"/>
+    <mesh name="wheel_right"       file="wheel_right.stl"/>
+  </asset>
+
+  <worldbody>
+    <light directional="true" diffuse="0.72 0.72 0.72" specular="0.25 0.25 0.25" pos="0.3 -0.4 2.5" dir="-0.15 0.15 -1"/>
+    <light pos="0.94 0.36 0.90" dir="0 0 -1" directional="false" cutoff="35" exponent="8" diffuse="0.70 0.65 0.45" specular="0.6 0.6 0.5"/>
+    <light pos="-0.28 0.73 0.90" dir="0 0 -1" directional="false" cutoff="35" exponent="8" diffuse="0.70 0.65 0.45" specular="0.6 0.6 0.5"/>
+    <geom name="arena_floor" type="hfield" hfield="mat_wrinkles" pos="0 0 0" material="track_mat" contype="1" conaffinity="1"/>
+
+    <body name="robot_chassis" pos="0 0 0.0005">
+      <freejoint name="root"/>
+
+      <!-- Visual CAD Meshes (no collision overhead) -->
+      <geom name="vis_chassis"   type="mesh" mesh="chassis_blue"      material="mat_chassis_blue" contype="0" conaffinity="0" mass="0.001"/>
+      <geom name="vis_motors"    type="mesh" mesh="motors_yellow"     material="mat_motor_yellow" contype="0" conaffinity="0" mass="0.001"/>
+      <geom name="vis_battery"   type="mesh" mesh="battery_2s"        material="mat_battery"      contype="0" conaffinity="0" mass="0.001"/>
+      <geom name="vis_caster"    type="mesh" mesh="ball_caster"       material="mat_caster"       contype="0" conaffinity="0" mass="0.001"/>
+      <geom name="vis_qtr8a"     type="mesh" mesh="qtr8a_red"         material="mat_pcb_red"      contype="0" conaffinity="0" mass="0.001"/>
+      <geom name="vis_drv8833"   type="mesh" mesh="drv8833_red"       material="mat_pcb_red"      contype="0" conaffinity="0" mass="0.001"/>
+      <geom name="vis_nano"      type="mesh" mesh="arduino_nano_blue" material="mat_pcb_blue"     contype="0" conaffinity="0" mass="0.001"/>
+      <geom name="vis_mini560"   type="mesh" mesh="mini560_blue"      material="mat_pcb_blue"     contype="0" conaffinity="0" mass="0.001"/>
+      <geom name="vis_bb"        type="mesh" mesh="breadboard_white"  material="mat_breadboard"   contype="0" conaffinity="0" mass="0.001"/>
+      <geom name="vis_btns"      type="mesh" mesh="buttons_black"     material="mat_dark"         contype="0" conaffinity="0" mass="0.001"/>
+      <geom name="vis_led_r"     type="mesh" mesh="led_red"           material="mat_led_red"      contype="0" conaffinity="0" mass="0.001"/>
+      <geom name="vis_led_g"     type="mesh" mesh="led_green"         material="mat_led_green"    contype="0" conaffinity="0" mass="0.001"/>
+
+      <!-- Clean Lightweight Collision Primitives -->
+      <geom name="col_chassis" type="box" size="0.095 0.036 0.012" pos="0.085 0 0.025" group="3" mass="0.22"/>
+      <geom name="col_battery" type="box" size="0.022 0.038 0.014" pos="0.012 0 0.056" group="3" mass="0.21"/>
+      <geom name="col_caster"  type="sphere" size="0.006" pos="0.178 0 0.006" group="3" friction="0.005 0.001 0.0005" mass="0.02"/>
+
+      <!-- 8 Virtual QTR-8A IR Eyes (4mm above floor, spacing 8mm across [-0.028 .. +0.028]) -->
+      <site name="qtr_0" pos="0.1564 -0.028 0.004" size="0.0022" rgba="1 0.2 0.2 0.9"/>
+      <site name="qtr_1" pos="0.1564 -0.020 0.004" size="0.0022" rgba="1 0.2 0.2 0.9"/>
+      <site name="qtr_2" pos="0.1564 -0.012 0.004" size="0.0022" rgba="1 0.2 0.2 0.9"/>
+      <site name="qtr_3" pos="0.1564 -0.004 0.004" size="0.0022" rgba="1 0.2 0.2 0.9"/>
+      <site name="qtr_4" pos="0.1564  0.004 0.004" size="0.0022" rgba="1 0.2 0.2 0.9"/>
+      <site name="qtr_5" pos="0.1564  0.012 0.004" size="0.0022" rgba="1 0.2 0.2 0.9"/>
+      <site name="qtr_6" pos="0.1564  0.020 0.004" size="0.0022" rgba="1 0.2 0.2 0.9"/>
+      <site name="qtr_7" pos="0.1564  0.028 0.004" size="0.0022" rgba="1 0.2 0.2 0.9"/>
+
+      <camera name="chase" pos="-0.28 -0.18 0.21" xyaxes="0.55 -0.83 0 0.40 0.26 0.88"/>
+      <camera name="front_sensor" pos="0.32 -0.08 0.055" xyaxes="0.45 0.89 0 -0.22 0.11 0.97"/>
+      <camera name="side_left" pos="0.09 0.36 0.075" xyaxes="-1 0 0 0 -0.18 0.98"/>
+      <camera name="top_follow" pos="0.08 0 0.68" xyaxes="1 0 0 0 1 0"/>
+      <camera name="hero_front" pos="0.36 0.24 0.18" xyaxes="-0.55 0.83 0 -0.35 -0.23 0.91"/>
+
+      <!-- Left Wheel -->
+      <body name="left_wheel" pos="0.0 0.0665 0.034508">
+        <joint name="left_wheel_joint" type="hinge" axis="0 1 0" damping="0.002"/>
+        <geom name="vis_wheel_left" type="mesh" mesh="wheel_left" material="mat_wheel_vis" contype="0" conaffinity="0" mass="0.001"/>
+        <geom name="col_wheel_left" type="cylinder" size="0.034508 0.012" pos="0 -0.014 0" euler="90 0 0" group="3" friction="1.2 0.005 0.001" mass="0.045"/>
+      </body>
+
+      <!-- Right Wheel -->
+      <body name="right_wheel" pos="0.0 -0.0665 0.034508">
+        <joint name="right_wheel_joint" type="hinge" axis="0 1 0" damping="0.002"/>
+        <geom name="vis_wheel_right" type="mesh" mesh="wheel_right" material="mat_wheel_vis" contype="0" conaffinity="0" mass="0.001"/>
+        <geom name="col_wheel_right" type="cylinder" size="0.034508 0.012" pos="0 0.014 0" euler="90 0 0" group="3" friction="1.2 0.005 0.001" mass="0.045"/>
+      </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <velocity name="drive_left"  joint="left_wheel_joint"  kv="0.08" ctrlrange="-25 25"/>
+    <velocity name="drive_right" joint="right_wheel_joint" kv="0.08" ctrlrange="-25 25"/>
+  </actuator>
+</mujoco>

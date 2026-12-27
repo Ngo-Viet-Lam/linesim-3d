@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.vite/
+.vercel/
+*.log
+*.mp4
+*.wav
+*.mp3
